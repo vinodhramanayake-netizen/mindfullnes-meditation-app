@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Complete your profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== Design tokens (shared with index.html) ===== */
+  :root{
+    --cream:#FBF5EB;
+    --ink:#1C2C39;
+    --teal:#3F8F86;
+    --teal-deep:#1B6A68;
+    --orange:#F5A623;
+    --mint:#DCF2EE;
+    --muted:#7E8A90;
+    --line:#ECECEC;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:#d7d2c8;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ===== Phone shell (from index.html) ===== */
+  .phone{
+    position:relative;width:100%;max-width:412px;
+    height:100dvh;max-height:892px;
+    background:var(--cream);overflow:hidden;
+    display:flex;flex-direction:column;
+    box-shadow:0 30px 80px rgba(0,0,0,.18);
+  }
+  @media(min-width:430px){ .phone{ border-radius:34px } }
+
+  .screen{
+    position:relative;flex:1;height:100%;
+    display:flex;flex-direction:column;overflow:hidden;
+    background:radial-gradient(120% 60% at 85% 0%, #F6EEDF 0%, #F8F0E4 45%, #F9F1E5 100%);
+  }
+
+  /* ===== Leaf decorations (from index.html) ===== */
+  .leaf{position:absolute;z-index:0;pointer-events:none;width:50%;max-width:200px}
+  .leaf svg{width:100%;height:auto;display:block}
+  .leaf-tr{top:0;right:0}
+  .leaf-bl{bottom:0;left:0}
+
+  /* ===== Back button (from index.html) ===== */
+  .back-btn{
+    position:absolute;top:24px;left:24px;z-index:2;
+    display:flex;align-items:center;gap:8px;
+    background:none;border:none;cursor:pointer;
+    font-family:inherit;font-size:16px;font-weight:600;color:var(--ink);
+    padding:6px;
+  }
+  .back-btn svg{width:20px;height:20px}
+
+  .acc-inner{
+    position:relative;z-index:1;
+    flex:1;display:flex;flex-direction:column;justify-content:flex-start;
+    overflow-y:auto;
+    padding:64px 30px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  /* ===== Step progress ===== */
+  .steps{display:flex;gap:6px;justify-content:center;margin-bottom:22px}
+  .steps span{height:5px;flex:1;max-width:48px;border-radius:3px;background:#E7DECF;transition:background .25s ease}
+  .steps span.on{background:var(--teal-deep)}
+
+  /* ===== Heading (from index.html .acc-head) ===== */
+  .acc-head{text-align:center;margin-bottom:24px}
+  .acc-head h2{font-weight:700;font-size:27px;letter-spacing:-.5px;color:var(--ink)}
+  .acc-head p{margin-top:8px;font-size:14px;color:var(--muted);font-weight:400}
+
+  /* ===== Steps ===== */
+  .step{display:none}
+  .step.active{display:block}
+
+  /* ===== Profile picture ===== */
+  .avatar-wrap{position:relative;width:104px;height:104px;margin:0 auto 10px}
+  .avatar{
+    width:104px;height:104px;border-radius:50%;
+    background:var(--mint);overflow:hidden;
+    display:flex;align-items:center;justify-content:center;color:var(--teal-deep);
+    border:3px solid #fff;box-shadow:0 8px 22px rgba(28,44,57,.12);
+  }
+  .avatar svg{width:46px;height:46px}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .avatar-edit{
+    position:absolute;right:0;bottom:2px;
+    width:34px;height:34px;border-radius:50%;
+    background:var(--teal-deep);border:3px solid #F8F0E4;color:#fff;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    box-shadow:0 4px 10px rgba(27,106,104,.3);
+  }
+  .avatar-edit svg{width:15px;height:15px}
+  .avatar-label{text-align:center;font-size:13px;color:var(--muted);font-weight:500;margin-bottom:26px}
+
+  /* ===== Labels & groups ===== */
+  .f-label{display:block;font-size:12.5px;font-weight:600;color:var(--ink);margin:0 4px 7px;letter-spacing:-.1px}
+  .f-label .opt{color:var(--muted);font-weight:500}
+  .group-label{font-size:13.5px;font-weight:700;color:var(--ink);margin:6px 2px 12px;letter-spacing:-.2px;display:flex;align-items:center;gap:8px}
+  .group-label .opt{color:var(--muted);font-weight:500;font-size:12.5px}
+  .group-label::before{content:"";display:inline-block;width:18px;height:2px;border-radius:2px;background:var(--teal-deep)}
+
+  /* ===== Input field (from index.html) ===== */
+  .field{
+    position:relative;display:flex;align-items:center;
+    background:#fff;border:1px solid #EFE7DA;border-radius:14px;
+    min-height:58px;margin-bottom:16px;padding:0 14px;
+    box-shadow:0 2px 10px rgba(28,44,57,.04);
+    transition:border-color .18s ease, box-shadow .18s ease;
+  }
+  .field:focus-within{border-color:var(--teal-deep);box-shadow:0 4px 16px rgba(27,106,104,.12)}
+  .field.error{border-color:#E05B49;box-shadow:0 4px 16px rgba(224,91,73,.12)}
+  .field.error .f-lead svg{stroke:#E05B49}
+  .f-lead{display:flex;align-items:center;flex:0 0 auto;margin-right:10px}
+  .f-lead svg{width:21px;height:21px}
+  .field input,.field textarea{
+    flex:1;border:none;outline:none;background:transparent;width:100%;
+    font-family:inherit;font-size:15px;color:var(--ink);font-weight:400;
+  }
+  .field input::placeholder,.field textarea::placeholder{color:#9AA3A8}
+  .field input[type=date]{color:var(--ink)}
+
+  /* textarea variant */
+  .field.area{align-items:flex-start;padding:15px 14px}
+  .field.area .f-lead{margin-top:1px}
+  .field.area textarea{resize:none;min-height:80px;line-height:1.5}
+
+  /* locked (read-only) email field */
+  .field.locked{background:#F4EFE6;border-color:#EFE7DA;box-shadow:none}
+  .field.locked input{color:var(--muted);cursor:not-allowed}
+  .f-lock{display:flex;align-items:center;flex:0 0 auto;margin-left:8px}
+  .f-lock svg{width:17px;height:17px;stroke:var(--muted)}
+
+  .field-msg{
+    max-height:0;overflow:hidden;opacity:0;
+    color:#E05B49;font-size:12.5px;font-weight:500;
+    margin:0 4px;padding-left:2px;
+    transition:max-height .2s ease, opacity .2s ease, margin .2s ease;
+  }
+  .field-msg.show{max-height:30px;opacity:1;margin:-8px 4px 12px}
+  .hint{font-size:12px;color:var(--muted);font-weight:400;margin:-8px 4px 22px;padding-left:2px}
+
+  /* ===== CTA (from index.html) ===== */
+  .cta{
+    width:100%;border:none;cursor:pointer;
+    background:var(--teal-deep);color:#fff;
+    font-family:inherit;font-weight:600;font-size:17px;
+    height:60px;border-radius:15px;
+    display:flex;align-items:center;justify-content:center;
+    position:relative;margin-top:10px;flex:0 0 auto;
+    box-shadow:0 12px 26px rgba(27,106,104,.32);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .cta:active{transform:translateY(1px);box-shadow:0 8px 18px rgba(27,106,104,.3)}
+  .cta .arrow{position:absolute;right:22px;display:flex;align-items:center}
+  .cta .arrow svg{width:22px;height:22px}
+
+  /* ===== Success overlay (from index.html success screen) ===== */
+  .success-overlay{
+    position:absolute;inset:0;z-index:120;
+    background:radial-gradient(120% 60% at 85% 0%, #F6EEDF 0%, #F8F0E4 45%, #F9F1E5 100%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:40px 34px;
+    opacity:0;pointer-events:none;transition:opacity .3s ease;
+  }
+  .success-overlay.show{opacity:1;pointer-events:auto}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+  .success-icon{
+    width:96px;height:96px;border-radius:50%;background:var(--teal-deep);
+    display:flex;align-items:center;justify-content:center;margin-bottom:30px;
+    box-shadow:0 0 0 10px rgba(27,106,104,.1);
+  }
+  .success-icon svg{width:46px;height:46px}
+  .success-overlay.show .success-icon{animation:pop .55s cubic-bezier(.2,.8,.3,1.25) both}
+  .success-overlay h2{font-weight:700;font-size:26px;letter-spacing:-.4px;color:var(--ink);margin-bottom:14px}
+  .success-overlay p{font-size:14.5px;line-height:1.6;color:var(--muted);font-weight:400;max-width:300px}
+</style>
+</head>
+<body>
+  <div class="phone">
+    <main class="screen account">
+      <!-- leaf decorations (reused from index.html) -->
+      <div class="leaf leaf-tr"><svg width="198" height="182" viewBox="0 0 198 182" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g opacity="0.73">
+<path d="M19.6863 -1.16266e-05H197.5V181.29C189.635 179.956 180.472 175.806 173.527 171.965C140.669 155.289 143.356 121.826 125.116 94.2703C109.137 70.1312 94.6621 72.1573 70.212 64.3252C63.787 62.2439 57.6466 59.37 51.9312 55.7705C48.3436 53.5053 45.3431 51.0786 42.0678 48.3904C28.5864 37.3241 21.8438 20.3888 8.97514 8.96309C6.09587 6.40666 2.6778 2.70618 0 0C8.07179 -0.300702 11.593 0.956482 19.6863 -1.16266e-05Z" fill="url(#paint0_linear_5_77)"/>
+<path d="M133.579 17.3652C140.569 21.3411 146.791 28.1628 151.294 34.7852C157.02 42.7926 156.233 48.272 167.701 49.6904C173.725 50.4354 181.375 55.9198 183.444 61.8691L183.264 62.5742C173.388 66.7192 164.521 54.0054 158.847 48.4609C161.096 54.7594 163.526 63.8601 165.557 69.2012C169.217 71.9801 173.117 72.8418 176.924 75.127C179.706 76.7971 186.421 83.4642 185.208 87.0234C180.613 90.5865 172.191 81.5827 169.657 78.0723C169.562 77.939 169.467 77.804 169.374 77.6689C166.21 82.6375 167.987 86.9379 168.979 92.5254C177.378 99.0694 183.118 101.132 183.011 113.551C182.343 113.297 181.685 113.017 181.04 112.709C172.357 108.586 171.47 100.962 168.673 93.0762C168.577 96.285 168.763 101.881 169.271 105.013C170.504 112.605 173.241 119.642 170.859 127.399C170.475 128.65 169.194 131.47 168.019 132.092C164.876 131.168 163.849 125.208 163.436 122.362C162.363 114.978 167.604 109.138 167.691 101.947C167.792 93.6366 166.834 85.1347 165.95 76.8672C163.706 84.3052 163.488 92.2685 157.2 97.8457C155.917 98.9842 151.882 102.763 150.461 101.067C149.887 96.0267 152.972 89.5989 156.03 85.6416C158.519 82.4217 165.251 78.7774 165.432 74.958C164.335 68.9043 161.197 57.8033 158.841 52.0283C158.108 53.6509 156.955 53.6355 157.375 56.2568C158.227 61.5684 151.736 75.4834 145.631 75.5576C145.036 74.6988 145.019 74.7506 144.957 73.5762C144.326 61.5541 150.412 58.4599 156.457 51.0322C156.901 44.0462 154.027 41.1096 150.398 35.1191C146.057 29.2333 141.97 24.347 136.01 20.0498C135.066 19.3691 133.198 18.2771 132.865 17.3496L133.579 17.3652Z" fill="#C8CFBF"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_5_77" x1="197.5" y1="90.6211" x2="0" y2="90.6211" gradientUnits="userSpaceOnUse">
+<stop stop-color="#DEE0D1"/>
+<stop offset="1" stop-color="#DEE0D1" stop-opacity="0.16"/>
+</linearGradient>
+</defs>
+</svg></div>
+      <div class="leaf leaf-bl"><svg width="198" height="181" viewBox="0 0 198 181" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g opacity="0.73">
+<path d="M177.814 181.29H-1.52588e-05V0C7.8647 1.3342 17.0275 5.48443 23.9733 9.32474C56.8313 26.0007 54.144 59.4637 72.3843 87.0196C88.363 111.159 102.838 109.133 127.288 116.965C133.713 119.046 139.853 121.92 145.569 125.519C149.156 127.785 152.157 130.211 155.432 132.9C168.914 143.966 175.656 160.901 188.525 172.327C191.404 174.883 194.822 178.584 197.5 181.29C189.428 181.591 185.907 180.333 177.814 181.29Z" fill="url(#paint0_linear_5_82)"/>
+<path d="M63.9209 163.925C56.9311 159.949 50.7092 153.127 46.2061 146.505C40.4804 138.497 41.2671 133.018 29.7988 131.6C23.7745 130.855 16.1247 125.37 14.0557 119.421L14.2363 118.716C24.1123 114.571 32.9789 127.285 38.6533 132.829C36.4039 126.531 33.9736 117.43 31.9434 112.089C28.2828 109.31 24.3834 108.448 20.5762 106.163C17.7939 104.493 11.0789 97.8259 12.292 94.2666C16.8871 90.7036 25.3092 99.7074 27.8428 103.218C27.9385 103.351 28.0333 103.486 28.126 103.621C31.2895 98.6525 29.5129 94.3522 28.5215 88.7647C20.1223 82.2206 14.3823 80.1584 14.4893 67.7393C15.1575 67.9926 15.815 68.2733 16.46 68.5811C25.143 72.7041 26.0299 80.3279 28.8271 88.2139C28.9233 85.005 28.7371 79.4093 28.2285 76.2774C26.9959 68.6853 24.2588 61.6485 26.6406 53.8906C27.0246 52.6397 28.3055 49.8196 29.4814 49.1983C32.6243 50.1224 33.6507 56.0819 34.0645 58.9277C35.1373 66.3122 29.8957 72.1521 29.8086 79.3428C29.7081 87.6535 30.6663 96.1554 31.5498 104.423C33.7944 96.9849 34.012 89.0215 40.2998 83.4444C41.5831 82.3059 45.6179 78.527 47.0391 80.2227C47.6128 85.2634 44.5285 91.6912 41.4697 95.6485C38.9808 98.8684 32.2489 102.513 32.0684 106.332C33.1654 112.386 36.3028 123.487 38.6592 129.262C39.3917 127.639 40.5452 127.655 40.125 125.033C39.2728 119.722 45.7643 105.807 51.8691 105.732C52.4635 106.591 52.4813 106.539 52.543 107.714C53.1737 119.736 47.0875 122.83 41.043 130.258C40.599 137.244 43.4734 140.18 47.1016 146.171C51.4428 152.057 55.5296 156.943 61.4902 161.24C62.4345 161.921 64.3023 163.013 64.6348 163.94L63.9209 163.925Z" fill="#C8CFBF"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_5_82" x1="8.28504e-06" y1="90.6688" x2="197.5" y2="90.6688" gradientUnits="userSpaceOnUse">
+<stop stop-color="#DEE0D1"/>
+<stop offset="1" stop-color="#DEE0D1" stop-opacity="0.16"/>
+</linearGradient>
+</defs>
+</svg></div>
+
+      <button class="back-btn" id="backBtn" type="button" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1C2C39" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+
+      <div class="acc-inner">
+        <!-- step progress -->
+        <div class="steps">
+          <span class="on"></span><span></span><span></span><span></span><span></span>
+        </div>
+
+        <div class="acc-head">
+          <h2>Complete your profile</h2>
+          <p id="stepSub">Step 1 of 5 &middot; Your details</p>
+        </div>
+
+        <!-- ================= STEP 1 — YOUR DETAILS ================= -->
+        <div class="step active" data-step="0">
+          <div class="avatar-wrap">
+            <div class="avatar" id="avatar">
+              <img id="avatarImg" src="data:image/png;base64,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" alt="Annie's profile">
+            </div>
+            <button class="avatar-edit" id="avatarBtn" type="button" aria-label="Change profile picture">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+            <input type="file" id="avatarInput" accept="image/*" hidden>
+          </div>
+          <div class="avatar-label">Change profile picture</div>
+
+          <div class="field" data-req>
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>
+            <input type="text" id="name" placeholder="Full name" autocomplete="name">
+          </div>
+          <p class="field-msg">Please enter your name.</p>
+
+          <div class="field locked">
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+            <input type="email" id="email" value="annie@example.com" readonly aria-readonly="true">
+            <span class="f-lock"><svg viewBox="0 0 24 24" fill="none" stroke="#7E8A90" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+          </div>
+          <p class="hint">Your email can&rsquo;t be changed.</p>
+
+          <div class="field" data-req>
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+            <input type="tel" id="mobile" placeholder="Mobile number" autocomplete="tel">
+          </div>
+          <p class="field-msg">Please enter your mobile number.</p>
+
+          <label class="f-label" for="dob">Date of birth</label>
+          <div class="field" data-req>
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+            <input type="date" id="dob">
+          </div>
+          <p class="field-msg">Please enter your date of birth.</p>
+        </div>
+
+        <!-- ================= STEP 2 — ADDRESS ================= -->
+        <div class="step" data-step="1">
+          <label class="f-label" for="address">Address</label>
+          <div class="field area" data-req>
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <textarea id="address" placeholder="Street address, town/city" rows="3"></textarea>
+          </div>
+          <p class="field-msg">Please enter your address.</p>
+
+          <label class="f-label" for="postcode">Postcode</label>
+          <div class="field" data-req>
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
+            <input type="text" id="postcode" placeholder="Postcode" autocomplete="postal-code">
+          </div>
+          <p class="field-msg">Please enter your postcode.</p>
+
+          <label class="f-label">Landline <span class="opt">(optional)</span></label>
+          <div class="field">
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+            <input type="tel" id="landline" placeholder="Landline number">
+          </div>
+        </div>
+
+        <!-- ================= STEP 3 — EMERGENCY CONTACTS ================= -->
+        <div class="step" data-step="2">
+          <div class="group-label">Emergency contact 1 <span class="opt">(optional)</span></div>
+          <div class="field">
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>
+            <input type="text" id="nok1Name" placeholder="Next of kin name">
+          </div>
+          <div class="field">
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+            <input type="tel" id="nok1Phone" placeholder="Next of kin number">
+          </div>
+
+          <div class="group-label" style="margin-top:18px">Emergency contact 2 <span class="opt">(optional)</span></div>
+          <div class="field">
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>
+            <input type="text" id="nok2Name" placeholder="Next of kin name">
+          </div>
+          <div class="field">
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+            <input type="tel" id="nok2Phone" placeholder="Next of kin number">
+          </div>
+        </div>
+
+        <!-- ================= STEP 4 — ABOUT YOU ================= -->
+        <div class="step" data-step="3">
+          <label class="f-label" for="prevCourse">Previous course completed</label>
+          <div class="field" data-req>
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+            <input type="text" id="prevCourse" placeholder="e.g. 8-Week Mindfulness Course">
+          </div>
+          <p class="field-msg">Please tell us which course you completed.</p>
+
+          <label class="f-label">Previous meditation experience <span class="opt">(optional)</span></label>
+          <div class="field area">
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <textarea id="medExp" placeholder="Tell us about any meditation you've practised before" rows="3"></textarea>
+          </div>
+
+          <label class="f-label">Faith / religion <span class="opt">(optional)</span></label>
+          <div class="field">
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+            <input type="text" id="faith" placeholder="Faith or religion">
+          </div>
+
+          <label class="f-label">Profession <span class="opt">(optional)</span></label>
+          <div class="field">
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
+            <input type="text" id="profession" placeholder="Your profession">
+          </div>
+
+          <label class="f-label">How did you find us? <span class="opt">(optional)</span></label>
+          <div class="field">
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
+            <input type="text" id="howFound" placeholder="e.g. friend, social media, search">
+          </div>
+        </div>
+
+        <!-- ================= STEP 5 — HEALTH & ACCESSIBILITY ================= -->
+        <div class="step" data-step="4">
+          <label class="f-label">Special needs <span class="opt">(optional)</span></label>
+          <div class="field area">
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M5 9h14"/><path d="M9 22l1.5-7M15 22l-1.5-7"/><path d="M12 9v4"/></svg></span>
+            <textarea id="specialNeeds" placeholder="Any accessibility or support requirements we should know about" rows="3"></textarea>
+          </div>
+
+          <label class="f-label">Health / mental health history <span class="opt">(optional)</span></label>
+          <div class="field area">
+            <span class="f-lead"><svg viewBox="0 0 24 24" fill="none" stroke="#9AA3A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
+            <textarea id="health" placeholder="Anything relevant to your wellbeing during sessions" rows="3"></textarea>
+          </div>
+          <p class="hint">This stays private and helps us support you safely.</p>
+        </div>
+
+        <button class="cta" id="continueBtn" type="button">
+          <span id="ctaLabel">Continue</span>
+          <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
+        </button>
+      </div>
+      <!-- SUCCESS OVERLAY -->
+      <div class="success-overlay" id="successOverlay" aria-hidden="true">
+        <div class="success-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17.5 19 7"/></svg>
+        </div>
+        <h2>Profile Complete</h2>
+        <p>Your profile is all set. You can now book courses and events.</p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ----- prefill name from the email local part (annie@example.com -> Annie) -----
+    (function(){
+      var emailVal = document.getElementById('email').value || '';
+      var local = emailVal.split('@')[0].replace(/[._-]+/g, ' ').trim();
+      var derived = local.split(' ').filter(Boolean)
+        .map(function(w){ return w.charAt(0).toUpperCase() + w.slice(1); })
+        .join(' ');
+      if(derived){ document.getElementById('name').value = derived; }
+    })();
+
+    // ----- profile picture upload -----
+    var avatarBtn = document.getElementById('avatarBtn');
+    var avatarInput = document.getElementById('avatarInput');
+    var avatar = document.getElementById('avatar');
+    avatarBtn.addEventListener('click', function(){ avatarInput.click(); });
+    avatarInput.addEventListener('change', function(){
+      var file = this.files && this.files[0];
+      if(!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e){ avatar.innerHTML = '<img src="' + e.target.result + '" alt="Profile picture">'; };
+      reader.readAsDataURL(file);
+    });
+
+    // ----- multi-step wizard -----
+    var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+    var segs  = Array.prototype.slice.call(document.querySelectorAll('.steps span'));
+    var sub   = document.getElementById('stepSub');
+    var cta   = document.getElementById('continueBtn');
+    var ctaLabel = document.getElementById('ctaLabel');
+    var backBtn  = document.getElementById('backBtn');
+    var accInner = document.querySelector('.acc-inner');
+    var titles = ['Your details','Address','Emergency contacts','About you','Health & accessibility'];
+    var current = 0;
+
+    function render(){
+      steps.forEach(function(s,i){ s.classList.toggle('active', i === current); });
+      segs.forEach(function(s,i){ s.classList.toggle('on', i <= current); });
+      sub.innerHTML = 'Step ' + (current+1) + ' of ' + steps.length + ' &middot; ' + titles[current];
+      ctaLabel.textContent = current === steps.length - 1 ? 'Finish' : 'Continue';
+      accInner.scrollTop = 0;
+    }
+
+    function validateStep(stepEl){
+      var ok = true;
+      stepEl.querySelectorAll('.field[data-req]').forEach(function(f){
+        var ctrl = f.querySelector('input, textarea');
+        var empty = !ctrl || !ctrl.value.trim();
+        f.classList.toggle('error', empty);
+        var msg = f.nextElementSibling;
+        if(msg && msg.classList.contains('field-msg')) msg.classList.toggle('show', empty);
+        if(empty) ok = false;
+      });
+      return ok;
+    }
+
+    // clear error state as the user types
+    steps.forEach(function(s){
+      s.querySelectorAll('input, textarea').forEach(function(ctrl){
+        ctrl.addEventListener('input', function(){
+          var f = ctrl.closest('.field');
+          if(f && ctrl.value.trim()){
+            f.classList.remove('error');
+            var m = f.nextElementSibling;
+            if(m && m.classList.contains('field-msg')) m.classList.remove('show');
+          }
+        });
+      });
+    });
+
+    backBtn.addEventListener('click', function(){
+      if(current > 0){ current--; render(); }
+      else { window.location.href = 'Home-screen.html'; }
+    });
+
+    cta.addEventListener('click', function(){
+      if(!validateStep(steps[current])) return;
+      if(current < steps.length - 1){ current++; render(); }
+      else {
+        // profile complete -> show success, then go home unlocked
+        var ov = document.getElementById('successOverlay');
+        ov.classList.add('show');
+        ov.setAttribute('aria-hidden', 'false');
+        try { localStorage.setItem('dnProfileComplete', '1'); } catch (e) {}
+        setTimeout(function(){ window.location.href = 'Home-screen.html?profileComplete=1'; }, 1800);
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

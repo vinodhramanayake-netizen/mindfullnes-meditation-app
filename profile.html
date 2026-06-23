@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#f9f1e5;--teal-top:#0c8683;--teal-bottom:#0b5755;--teal-deep:#1b6a68;
+    --amber:#f5a623;--ink:#1c2c39;--muted:#8c8c8c;--red:#D64541;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    font-family:'Manrope',sans-serif;background:#d7d2c8;
+    display:flex;align-items:center;justify-content:center;min-height:100vh;-webkit-font-smoothing:antialiased;
+  }
+  .screen{
+    position:relative;width:100%;max-width:412px;height:100dvh;max-height:892px;
+    background:var(--cream);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.18);
+    display:flex;flex-direction:column;
+  }
+  @media(min-width:430px){ .screen{ border-radius:34px } }
+
+  .ptop{flex:none;padding:54px 22px 8px}
+  .ptop h1{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:26px;color:var(--ink);letter-spacing:-.5px}
+
+  .pscroll{flex:1;overflow-y:auto;padding:14px 22px 18px;scrollbar-width:none}
+  .pscroll::-webkit-scrollbar{display:none}
+
+  /* profile card */
+  .pcard{background:#fff;border:1px solid #EFE7DA;border-radius:18px;padding:20px;display:flex;align-items:center;gap:16px;
+    box-shadow:0 2px 12px rgba(28,44,57,.05)}
+  .pcard .pav{width:64px;height:64px;border-radius:50%;flex:0 0 auto;overflow:hidden;background:#EAF3F2;
+    display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 4px 12px rgba(28,44,57,.1)}
+  .pcard .pav img{width:100%;height:100%;object-fit:cover}
+  .pinfo h2{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:18px;color:var(--ink);letter-spacing:-.3px}
+  .pinfo .em{font-family:'Inter',sans-serif;font-size:13px;color:var(--muted);margin-top:2px}
+  .pill{display:inline-flex;align-items:center;gap:5px;margin-top:9px;background:var(--ink);color:#fff;
+    font-family:'Inter',sans-serif;font-weight:600;font-size:11.5px;padding:4px 11px;border-radius:999px}
+  .pill svg{width:11px;height:11px}
+  .pill.free{background:#EAE3D4;color:#6b6256}
+
+  /* settings list */
+  .plist{background:#fff;border:1px solid #EFE7DA;border-radius:18px;margin-top:16px;overflow:hidden;
+    box-shadow:0 2px 12px rgba(28,44,57,.05)}
+  .prow{display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer;border-top:1px solid #F1ECE2;
+    font-family:'Inter',sans-serif;font-weight:500;font-size:15px;color:var(--ink);transition:background .12s ease}
+  .prow:first-child{border-top:none}
+  .prow:active{background:#FBF7EF}
+  .prow .ri{width:34px;height:34px;flex:0 0 auto;border-radius:10px;background:#EAF3F2;display:flex;align-items:center;justify-content:center;color:var(--teal-deep)}
+  .prow .ri svg{width:17px;height:17px}
+  .prow .rl{flex:1}
+  .prow .rc{color:#C8C2B6}
+  .prow .rc svg{width:18px;height:18px;display:block}
+  .prow.logout{color:var(--red);font-weight:600;justify-content:flex-start;gap:14px}
+  .prow.logout .ri{background:#FBE9E8;color:var(--red)}
+
+  /* bottom nav */
+  .nav{flex:none;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+    border-top:1px solid #c3c3c3;border-radius:16px 16px 0 0;padding:7px 16px 20px;display:flex;justify-content:space-between}
+  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;cursor:pointer;text-decoration:none}
+  .nav-item .ic{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:var(--muted)}
+  .nav-item span{font-family:'Manrope',sans-serif;font-weight:600;font-size:10px;color:var(--muted)}
+  .nav-item.active .ic{background:var(--teal-deep);color:#fff}
+  .nav-item.active span{color:var(--teal-deep)}
+
+  /* toast */
+  .toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);
+    background:var(--ink);color:#fff;font-family:'Inter',sans-serif;font-size:13px;font-weight:500;
+    padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;z-index:40;white-space:nowrap}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:430px){ body{padding:0} .screen{width:100%;min-height:100vh;border-radius:0} }
+</style>
+</head>
+<body>
+  <div class="screen">
+    <div class="ptop"><h1>Profile</h1></div>
+
+    <div class="pscroll">
+      <!-- profile card -->
+      <div class="pcard">
+        <div class="pav"><img id="pAvatar" src="data:image/png;base64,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" alt="Profile picture"></div>
+        <div class="pinfo">
+          <h2 id="pName">Annie</h2>
+          <div class="em" id="pEmail">annie@example.com</div>
+          <span class="pill" id="pPill">
+            <svg viewBox="0 0 24 24" fill="#fff"><path d="M3 8.2l4.2 3.1L12 4.8l4.8 6.5L21 8.2l-1.7 9.6a1 1 0 0 1-1 .82H5.7a1 1 0 0 1-1-.82L3 8.2z"/></svg>
+            <span id="pPillText">Member</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- settings -->
+      <div class="plist">
+        <div class="prow" data-action="membership">
+          <span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.2l4.2 3.1L12 4.8l4.8 6.5L21 8.2l-1.7 9.6a1 1 0 0 1-1 .82H5.7a1 1 0 0 1-1-.82L3 8.2z"/></svg></span>
+          <span class="rl">Membership</span>
+          <span class="rc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </div>
+        <div class="prow" data-action="donations">
+          <span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
+          <span class="rl">Donations</span>
+          <span class="rc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </div>
+        <div class="prow" data-action="soon">
+          <span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><line x1="2.5" y1="9.5" x2="21.5" y2="9.5"/></svg></span>
+          <span class="rl">Payment methods</span>
+          <span class="rc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </div>
+        <div class="prow" data-action="soon">
+          <span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
+          <span class="rl">Notification settings</span>
+          <span class="rc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </div>
+        <div class="prow" data-action="edit">
+          <span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></span>
+          <span class="rl">Edit profile</span>
+          <span class="rc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+        </div>
+      </div>
+
+      <!-- logout -->
+      <div class="plist">
+        <div class="prow logout" data-action="logout">
+          <span class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+          <span class="rl">Log out</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a class="nav-item" href="Home-screen.html">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div>
+        <span>Home</span>
+      </a>
+      <a class="nav-item" href="Programmes.html">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+        <span>Programmes</span>
+      </a>
+      <a class="nav-item" href="booking.html">
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <span>Booking</span>
+      </a>
+      <a class="nav-item" href="Resources.html">
+        <div class="ic"><svg width="22" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg></div>
+        <span>Resources</span>
+      </a>
+      <a class="nav-item active" href="profile.html">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+        <span>Profile</span>
+      </a>
+    </nav>
+
+    <div class="toast" id="toast">Coming soon</div>
+  </div>
+
+<script>
+(function(){
+  // ---- populate from stored state ----
+  var email = 'annie@example.com';
+  try { email = localStorage.getItem('dnEmail') || email; } catch(e){}
+  document.getElementById('pEmail').textContent = email;
+  var local = email.split('@')[0].replace(/[._-]+/g,' ').trim();
+  var name = local.split(' ').filter(Boolean).map(function(w){ return w.charAt(0).toUpperCase()+w.slice(1); }).join(' ');
+  if(name) document.getElementById('pName').textContent = name;
+
+  var premium = false, plan = '';
+  try { premium = localStorage.getItem('dnPremium') === '1'; plan = localStorage.getItem('dnPremiumPlan') || ''; } catch(e){}
+  var pill = document.getElementById('pPill');
+  var pillText = document.getElementById('pPillText');
+  if(premium){
+    pillText.textContent = plan ? (plan + ' member') : 'Member';
+  } else {
+    pill.classList.add('free');
+    pill.innerHTML = '<span>Free account</span>';
+  }
+
+  // ---- row actions ----
+  var toast = document.getElementById('toast'), tHide;
+  function showToast(msg){
+    toast.textContent = msg; toast.classList.add('show');
+    clearTimeout(tHide); tHide = setTimeout(function(){ toast.classList.remove('show'); }, 1600);
+  }
+  document.querySelectorAll('.prow').forEach(function(row){
+    row.addEventListener('click', function(){
+      var a = row.getAttribute('data-action');
+      if(a === 'membership') window.location.href = 'Membership.html';
+      else if(a === 'donations') window.location.href = 'Donations.html';
+      else if(a === 'edit') window.location.href = 'profilecompletion.html';
+      else if(a === 'logout'){
+        try { localStorage.removeItem('dnProfileComplete'); localStorage.removeItem('dnPremium'); localStorage.removeItem('dnPremiumPlan'); } catch(e){}
+        window.location.href = 'index.html';
+      }
+      else showToast('Coming soon');
+    });
+  });
+})();
+</script>
+</body>
+</html>

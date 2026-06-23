@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>My Bookings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Manrope:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#f9f1e5;--teal:#1b6a68;--teal-head:#115d5b;--amber:#f5a623;--ink:#1c2c39;--muted:#8c8c8c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Manrope",sans-serif;background:#d7d2c8;display:flex;align-items:center;justify-content:center;min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* ── phone shell ── */
+.phone{position:relative;width:100%;max-width:412px;height:100dvh;max-height:892px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.18)}
+@media(min-width:430px){.phone{border-radius:34px}}
+@media(max-width:430px){body{padding:0}.phone{min-height:100vh;border-radius:0}}
+
+/* ── panels / states ── */
+.panel{position:absolute;inset:0;background:var(--cream);display:flex;flex-direction:column;overflow:hidden;transition:transform .35s cubic-bezier(.4,0,.2,1)}
+#b-list{transform:translateX(0)}
+#b-detail{transform:translateX(100%)}
+#b-list.hidden{transform:translateX(-25%)}
+#b-detail.visible{transform:translateX(0)}
+
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative;z-index:1}
+.scroll::-webkit-scrollbar{display:none}
+.corner-leaf{position:absolute;top:0;right:0;width:188px;height:auto;display:block;pointer-events:none;z-index:0}
+
+/* ── shared header ── */
+.m-top{padding:32px 24px 0}
+.m-top h1{font-family:"Poppins",sans-serif;font-weight:600;font-size:24px;letter-spacing:-1.2px;color:var(--teal-head);line-height:1.2}
+.m-top p{font-family:"Manrope",sans-serif;font-weight:500;font-size:14px;color:#232121;margin-top:6px}
+
+/* ── Upcoming / Past segmented control ── */
+.seg{display:flex;gap:10px;padding:22px 24px 6px}
+.seg .tab{flex:1;height:46px;display:flex;align-items:center;justify-content:center;border-radius:14px;cursor:pointer;
+  font-family:"Manrope",sans-serif;font-weight:600;font-size:14px;background:#fff;border:1px solid #d4d4d4;color:#6b7280}
+.seg .tab.active{background:var(--teal);border-color:var(--teal);color:#fff}
+
+/* ── booking cards ── */
+.list{display:flex;flex-direction:column;gap:16px;padding:14px 24px 24px}
+.bk{display:flex;gap:16px;background:#fff;border:1px solid #e2e2e2;border-radius:20px;padding:16px;cursor:pointer;transition:box-shadow .15s,transform .1s}
+.bk:active{transform:scale(.99)}
+.bk:hover{box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.bk .num{width:54px;height:54px;border-radius:14px;flex:none;background:#f2f0ea;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.bk .num .d{font-family:"Poppins",sans-serif;font-weight:600;font-size:19px;color:var(--ink)}
+.bk .num .mo{font-family:"Inter",sans-serif;font-weight:600;font-size:11px;color:var(--muted);margin-top:2px}
+.bk .info{flex:1;display:flex;flex-direction:column;gap:5px}
+.bk .info h3{font-family:"Inter",sans-serif;font-weight:600;font-size:15.5px;color:#111827;line-height:1.35}
+.bk .info .sub{font-family:"Inter",sans-serif;font-weight:500;font-size:13px;color:#6b7280}
+
+/* ── status badges ── */
+.status{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:8px;
+  font-family:"Inter",sans-serif;font-weight:600;font-size:12px;margin-top:2px}
+.status.confirmed{background:rgba(34,150,94,.12);color:#1d7a4d}
+.status.pending{background:rgba(245,166,35,.16);color:#b9791a}
+.status.completed{background:rgba(120,120,120,.14);color:#6b7280}
+.status .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* empty state */
+.empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:60px 24px;text-align:center;color:var(--muted)}
+.empty svg{color:#cfcabd}
+.empty p{font-family:"Inter",sans-serif;font-size:14px}
+
+/* ── detail header ── */
+.d-head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:32px 22px 16px;border-bottom:1px solid #e7e2d6}
+.d-back{display:inline-flex;align-items:center;gap:8px;background:none;border:0;cursor:pointer;
+  font-family:"Plus Jakarta Sans",sans-serif;font-weight:600;font-size:16px;color:var(--ink);padding:4px 4px 4px 0}
+.d-head .d-title{font-family:"Poppins",sans-serif;font-weight:600;font-size:18px;color:var(--ink)}
+.d-head .spacer{width:64px}
+
+.d-body{padding:20px 24px 28px}
+.d-status{width:100%;display:flex;align-items:center;gap:8px;background:rgba(34,150,94,.12);color:#1d7a4d;
+  border-radius:12px;padding:12px 14px;font-family:"Inter",sans-serif;font-weight:600;font-size:14px;margin-bottom:18px}
+.d-status .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.d-course{font-family:"Poppins",sans-serif;font-weight:600;font-size:21px;letter-spacing:-.4px;color:var(--ink);line-height:1.25;margin-bottom:18px}
+
+/* details card */
+.d-card{background:#fff;border:1px solid #e6e6e6;border-radius:18px;padding:6px 18px;margin-bottom:16px}
+.d-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid #f1f1f1}
+.d-row:last-child{border-bottom:0}
+.d-row .k{font-family:"Inter",sans-serif;font-weight:500;font-size:14px;color:#6b7280}
+.d-row .v{font-family:"Inter",sans-serif;font-weight:700;font-size:14.5px;color:var(--ink)}
+
+/* join link box */
+.join{background:#eef4fb;border:1px solid #d7e6f7;border-radius:16px;padding:14px 16px;margin-bottom:24px}
+.join .jl{font-family:"Inter",sans-serif;font-weight:600;font-size:14px;color:var(--ink);margin-bottom:4px}
+.join a{font-family:"Inter",sans-serif;font-weight:500;font-size:13px;color:#2563eb;text-decoration:none;word-break:break-all}
+.join .venue{font-family:"Inter",sans-serif;font-weight:600;font-size:14px;color:var(--ink);line-height:1.4}
+.join .venue small{display:block;font-weight:500;font-size:12.5px;color:#6b7280;margin-top:2px}
+.join.venue-box{background:rgba(27,106,104,.07);border-color:rgba(27,106,104,.2)}
+
+/* actions */
+.act-label{font-family:"Inter",sans-serif;font-weight:700;font-size:11.5px;letter-spacing:1px;color:#9ca3af;text-transform:uppercase;margin-bottom:12px}
+.act-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.act{height:52px;display:flex;align-items:center;justify-content:center;border-radius:14px;cursor:pointer;
+  background:#fff;border:1px solid #d8d8d8;font-family:"Inter",sans-serif;font-weight:600;font-size:14px;color:var(--ink)}
+.act:active{background:#f6f5f1}
+.act-cancel{width:100%;height:54px;border-radius:14px;cursor:pointer;background:#fff;border:1px solid #f0c9c9;
+  font-family:"Inter",sans-serif;font-weight:700;font-size:15px;color:#d23a3a}
+.act-cancel:active{background:#fdf2f2}
+
+/* ── bottom nav (shared component) ── */
+.m-nav{flex:none;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-top:1px solid #c3c3c3;border-radius:16px 16px 0 0;padding:7px 16px 20px;display:flex;justify-content:space-between}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;cursor:pointer;text-decoration:none}
+.nav-item .ic{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:var(--muted)}
+.nav-item span{font-family:"Manrope",sans-serif;font-weight:600;font-size:10px;color:var(--muted)}
+.nav-item.active .ic{background:var(--teal);color:#fff}
+.nav-item.active span{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="phone">
+
+<!-- ══ STATE 1 : MY BOOKINGS LIST ══ -->
+<div class="panel" id="b-list">
+  <svg class="corner-leaf" viewBox="0 0 193 182" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g opacity="0.73">
+      <path d="M19.2378 -1.16266e-05H193V181.29C185.314 179.956 176.36 175.806 169.573 171.965C137.464 155.289 140.09 121.826 122.265 94.2703C106.65 70.1312 92.5052 72.1573 68.6123 64.3252C62.3336 62.2439 56.3331 59.37 50.748 55.7705C47.2421 53.5053 44.3099 51.0786 41.1093 48.3904C27.9351 37.3241 21.3461 20.3888 8.77064 8.96309C5.95697 6.40666 2.61679 2.70618 0 0C7.88788 -0.300702 11.3288 0.956482 19.2378 -1.16266e-05Z" fill="url(#paint0_linear_9_8)"/>
+      <path d="M130.535 17.3652C137.366 21.3411 143.446 28.1628 147.847 34.7852C153.442 42.7927 152.673 48.2721 163.881 49.6904C169.768 50.4356 177.243 55.9199 179.265 61.8691L179.088 62.5742C169.437 66.719 160.773 54.0054 155.228 48.4609C157.426 54.7594 159.801 63.8601 161.785 69.2012C165.362 71.9799 169.172 72.8419 172.893 75.127C175.611 76.7971 182.174 83.4642 180.988 87.0234C176.498 90.5868 168.268 81.5827 165.792 78.0723C165.698 77.9389 165.605 77.804 165.515 77.6689C162.423 82.6375 164.159 86.9379 165.128 92.5254C173.336 99.0695 178.945 101.132 178.841 113.551C178.188 113.297 177.545 113.017 176.915 112.709C168.43 108.586 167.563 100.962 164.829 93.0762C164.735 96.285 164.918 101.881 165.415 105.013C166.62 112.605 169.293 119.642 166.966 127.399C166.591 128.65 165.339 131.47 164.19 132.092C161.119 131.168 160.116 125.208 159.712 122.362C158.663 114.978 163.786 109.138 163.871 101.947C163.969 93.6366 163.032 85.1347 162.169 76.8672C159.976 84.3051 159.764 92.2685 153.619 97.8457C152.365 98.9839 148.421 102.764 147.032 101.067C146.472 96.0267 149.486 89.5989 152.475 85.6416C154.907 82.4216 161.487 78.7775 161.663 74.958C160.591 68.9042 157.523 57.8032 155.221 52.0283C154.505 53.6506 153.378 53.6356 153.789 56.2568C154.622 61.5682 148.279 75.4827 142.313 75.5576C141.733 74.6988 141.715 74.7506 141.654 73.5762C141.038 61.5543 146.985 58.4597 152.892 51.0322C153.325 44.0461 150.516 41.1098 146.971 35.1191C142.728 29.2333 138.735 24.3471 132.91 20.0498C131.987 19.3691 130.163 18.2771 129.838 17.3496L130.535 17.3652Z" fill="#C8CFBF"/>
+    </g>
+    <defs>
+      <linearGradient id="paint0_linear_9_8" x1="193" y1="90.6211" x2="0" y2="90.6211" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#DEE0D1"/>
+        <stop offset="1" stop-color="#DEE0D1" stop-opacity="0.16"/>
+      </linearGradient>
+    </defs>
+  </svg>
+  <div class="scroll">
+    <div class="m-top"><h1>My bookings</h1><p>Your upcoming and past sessions, all in one place</p></div>
+
+    <div class="seg">
+      <div class="tab active" id="tab-up" onclick="showTab('up')">Upcoming</div>
+      <div class="tab" id="tab-past" onclick="showTab('past')">Past</div>
+    </div>
+
+    <!-- Upcoming -->
+    <section class="list" id="list-up">
+      <div class="bk" onclick="openDetail()">
+        <div class="num"><span class="d">13</span><span class="mo">Oct</span></div>
+        <div class="info">
+          <h3>8-week mindfulness course</h3>
+          <div class="sub">Monday &middot; 7:00 PM &middot; On-site</div>
+          <span class="status confirmed"><span class="dot"></span>Confirmed</span>
+        </div>
+      </div>
+
+      <div class="bk" onclick="openDetail()">
+        <div class="num"><span class="d">20</span><span class="mo">Oct</span></div>
+        <div class="info">
+          <h3>Summer mindfulness retreat</h3>
+          <div class="sub">Weekend &middot; Residential</div>
+          <span class="status pending"><span class="dot"></span>Pending</span>
+        </div>
+      </div>
+
+      <div class="bk" onclick="openDetail()">
+        <div class="num"><span class="d">28</span><span class="mo">Oct</span></div>
+        <div class="info">
+          <h3>1-to-1 counselling session</h3>
+          <div class="sub">2:00 PM &middot; On-site</div>
+          <span class="status confirmed"><span class="dot"></span>Confirmed</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Past -->
+    <section class="list" id="list-past" style="display:none">
+      <div class="bk" onclick="openDetail()">
+        <div class="num"><span class="d">02</span><span class="mo">Jun</span></div>
+        <div class="info">
+          <h3>Intro to breathwork</h3>
+          <div class="sub">6:30 PM &middot; Online</div>
+          <span class="status completed"><span class="dot"></span>Completed</span>
+        </div>
+      </div>
+      <div class="bk" onclick="openDetail()">
+        <div class="num"><span class="d">19</span><span class="mo">May</span></div>
+        <div class="info">
+          <h3>Weekend mindfulness workshop</h3>
+          <div class="sub">10:00 AM &middot; On-site</div>
+          <span class="status completed"><span class="dot"></span>Completed</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="m-nav">
+    <a class="nav-item" href="Home-screen.html"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div><span>Home</span></a>
+    <a class="nav-item" href="Meditation.html"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><span>Programmes</span></a>
+    <a class="nav-item active" href="booking.html"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><span>Bookings</span></a>
+    <a class="nav-item" href="Resources.html"><div class="ic"><svg width="22" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg></div><span>Resources</span></a>
+    <a class="nav-item" href="profile.html"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div><span>Profile</span></a>
+  </nav>
+</div>
+
+<!-- ══ STATE 2 : BOOKING DETAIL ══ -->
+<div class="panel" id="b-detail">
+  <div class="d-head">
+    <button class="d-back" onclick="backToList()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Back
+    </button>
+    <div class="d-title">Booking detail</div>
+    <div class="spacer"></div>
+  </div>
+
+  <div class="scroll">
+    <div class="d-body">
+      <div class="d-status"><span class="dot"></span>Confirmed</div>
+
+      <div class="d-course">8-week mindfulness course</div>
+
+      <div class="d-card">
+        <div class="d-row"><span class="k">Date</span><span class="v">Mon 13 Oct</span></div>
+        <div class="d-row"><span class="k">Time</span><span class="v">7:00 PM</span></div>
+        <div class="d-row"><span class="k">Location</span><span class="v">Hall 2</span></div>
+        <div class="d-row"><span class="k">Mode</span><span class="v">Onsite</span></div>
+        <div class="d-row"><span class="k">Conductor</span><span class="v">Venerable Akurala Samitha</span></div>
+        <div class="d-row"><span class="k">Paid</span><span class="v">&euro;120</span></div>
+      </div>
+
+      <div class="join venue-box">
+        <div class="jl">Venue</div>
+        <div class="venue">Dhamma Nikethanaya Buddhist Centre<small>Linslade Road, United Kingdom &middot; Hall 2</small></div>
+      </div>
+
+      <div class="act-label">Actions</div>
+      <div class="act-grid">
+        <button class="act">Reschedule</button>
+        <button class="act">Switch to online</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- .phone -->
+
+<script>
+function showTab(which){
+  var up = which === 'up';
+  document.getElementById('tab-up').classList.toggle('active', up);
+  document.getElementById('tab-past').classList.toggle('active', !up);
+  document.getElementById('list-up').style.display = up ? 'flex' : 'none';
+  document.getElementById('list-past').style.display = up ? 'none' : 'flex';
+}
+function openDetail(){
+  document.getElementById('b-list').classList.add('hidden');
+  document.getElementById('b-detail').classList.add('visible');
+}
+function backToList(){
+  document.getElementById('b-list').classList.remove('hidden');
+  document.getElementById('b-detail').classList.remove('visible');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Programmes — Calm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#f9f1e5;
+    --card:#ffffff;
+    --teal-deep:#1b6a68;
+    --teal-head:#115d5b;
+    --ink:#1f2937;
+    --muted:#8c8c8c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Manrope',sans-serif;
+    background:#d7d2c8;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- device frame ---------- */
+  .screen{
+    position:relative;
+    width:100%;
+    max-width:412px;
+    height:100dvh;
+    max-height:892px;
+    background:var(--cream);
+    overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.18);
+    display:flex;
+    flex-direction:column;
+  }
+  @media(min-width:430px){ .screen{ border-radius:34px } }
+
+  /* ---------- decorative corner graphic ---------- */
+  .corner-leaf{position:absolute;top:0;right:0;width:193px;height:auto;pointer-events:none;z-index:0}
+  .head, .grid{position:relative;z-index:1}
+
+  /* ---------- scroll region ---------- */
+  .scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+  .scroll::-webkit-scrollbar{display:none}
+
+  /* ---------- header ---------- */
+  .head{padding:48px 24px 8px}
+  .head h1{
+    font-family:'Poppins',sans-serif;font-weight:600;
+    font-size:24px;letter-spacing:-1.2px;color:var(--teal-head);line-height:1.2;
+  }
+  .head p{font-weight:500;font-size:14px;color:#232121;margin-top:6px}
+
+  /* ---------- programme grid ---------- */
+  .grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:18px;
+    padding:20px 24px 28px;
+  }
+  .card{
+    position:relative;
+    height:136px;
+    background:var(--card);
+    border:1px solid #e0e0e0;
+    border-radius:16px;
+    padding:16px 18px;
+    display:flex;flex-direction:column;justify-content:space-between;
+    cursor:pointer;text-decoration:none;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .card:active{transform:scale(.98)}
+  .card .ic{
+    width:42px;height:42px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .card h3{
+    font-family:'Poppins',sans-serif;font-weight:600;
+    font-size:16px;color:var(--ink);line-height:1.3;
+  }
+  /* per-card icon colors */
+  .ic-1{background:rgba(27,106,104,.14);color:#1b6a68}
+  .ic-2{background:rgba(233,84,118,.14);color:#e95476}
+  .ic-3{background:rgba(91,124,219,.14);color:#5b7cdb}
+  .ic-4{background:rgba(217,138,46,.16);color:#d98a2e}
+  .ic-5{background:rgba(140,98,201,.14);color:#8c62c9}
+  .ic-6{background:rgba(232,160,38,.16);color:#e8a026}
+  .ic-7{background:rgba(46,160,120,.14);color:#2ea078}
+
+  /* ---------- bottom nav ---------- */
+  .nav{
+    flex:none;
+    background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+    border-top:1px solid #c3c3c3;border-radius:16px 16px 0 0;
+    padding:7px 16px 20px;
+    display:flex;justify-content:space-between;
+  }
+  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;cursor:pointer;text-decoration:none}
+  .nav-item .ic{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;color:var(--muted)}
+  .nav-item span{font-family:'Manrope',sans-serif;font-weight:600;font-size:10px;color:var(--muted)}
+  .nav-item.active .ic{background:var(--teal-deep);color:#fff}
+  .nav-item.active span{color:var(--teal-deep)}
+
+  @media (max-width:430px){
+    body{padding:0}
+    .screen{width:100%;min-height:100vh;border-radius:0}
+  }
+</style>
+</head>
+<body>
+  <main class="screen">
+
+    <!-- decorative corner graphic -->
+    <svg class="corner-leaf" width="193" height="182" viewBox="0 0 193 182" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g opacity="0.73">
+        <path d="M19.2378 -1.16266e-05H193V181.29C185.314 179.956 176.36 175.806 169.573 171.965C137.464 155.289 140.09 121.826 122.265 94.2703C106.65 70.1312 92.5052 72.1573 68.6123 64.3252C62.3336 62.2439 56.3331 59.37 50.748 55.7705C47.2421 53.5053 44.3099 51.0786 41.1093 48.3904C27.9351 37.3241 21.3461 20.3888 8.77064 8.96309C5.95697 6.40666 2.61679 2.70618 0 0C7.88788 -0.300702 11.3288 0.956482 19.2378 -1.16266e-05Z" fill="url(#paint0_linear_9_8)"/>
+        <path d="M130.535 17.3652C137.366 21.3411 143.446 28.1628 147.847 34.7852C153.442 42.7927 152.673 48.2721 163.881 49.6904C169.768 50.4356 177.243 55.9199 179.265 61.8691L179.088 62.5742C169.437 66.719 160.773 54.0054 155.228 48.4609C157.426 54.7594 159.801 63.8601 161.785 69.2012C165.362 71.9799 169.172 72.8419 172.893 75.127C175.611 76.7971 182.174 83.4642 180.988 87.0234C176.498 90.5868 168.268 81.5827 165.792 78.0723C165.698 77.9389 165.605 77.804 165.515 77.6689C162.423 82.6375 164.159 86.9379 165.128 92.5254C173.336 99.0695 178.945 101.132 178.841 113.551C178.188 113.297 177.545 113.017 176.915 112.709C168.43 108.586 167.563 100.962 164.829 93.0762C164.735 96.285 164.918 101.881 165.415 105.013C166.62 112.605 169.293 119.642 166.966 127.399C166.591 128.65 165.339 131.47 164.19 132.092C161.119 131.168 160.116 125.208 159.712 122.362C158.663 114.978 163.786 109.138 163.871 101.947C163.969 93.6366 163.032 85.1347 162.169 76.8672C159.976 84.3051 159.764 92.2685 153.619 97.8457C152.365 98.9839 148.421 102.764 147.032 101.067C146.472 96.0267 149.486 89.5989 152.475 85.6416C154.907 82.4216 161.487 78.7775 161.663 74.958C160.591 68.9042 157.523 57.8032 155.221 52.0283C154.505 53.6506 153.378 53.6356 153.789 56.2568C154.622 61.5682 148.279 75.4827 142.313 75.5576C141.733 74.6988 141.715 74.7506 141.654 73.5762C141.038 61.5543 146.985 58.4597 152.892 51.0322C153.325 44.0461 150.516 41.1098 146.971 35.1191C142.728 29.2333 138.735 24.3471 132.91 20.0498C131.987 19.3691 130.163 18.2771 129.838 17.3496L130.535 17.3652Z" fill="#C8CFBF"/>
+      </g>
+      <defs>
+        <linearGradient id="paint0_linear_9_8" x1="193" y1="90.6211" x2="0" y2="90.6211" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#DEE0D1"/>
+          <stop offset="1" stop-color="#DEE0D1" stop-opacity="0.16"/>
+        </linearGradient>
+      </defs>
+    </svg>
+
+    <div class="scroll">
+      <!-- HEADER -->
+      <header class="head">
+        <h1>Programmes</h1>
+        <p>Explore programmes that heals your mind</p>
+      </header>
+
+      <!-- PROGRAMME GRID -->
+      <section class="grid">
+        <a class="card" href="Meditation.html">
+          <div class="ic ic-1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 0 0-4 4c0 1.5.8 2.5 1.5 3.5C10.5 12 11 13 11 15"/><path d="M12 3a4 4 0 0 1 4 4c0 1.5-.8 2.5-1.5 3.5C13.5 12 13 13 13 15"/><path d="M9 21h6"/><path d="M12 15v6"/></svg></div>
+          <h3>Meditation Programmes</h3>
+        </a>
+
+        <a class="card" href="#">
+          <div class="ic ic-2"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+          <h3>Wellbeing<br>sessions</h3>
+        </a>
+
+        <a class="card" href="1-to-1-meditation.html">
+          <div class="ic ic-3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+          <h3>One to One counselling</h3>
+        </a>
+
+        <a class="card" href="Retreats.html">
+          <div class="ic ic-4"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V10l8-6 8 6v11"/><path d="M9 21v-6h6v6"/></svg></div>
+          <h3>Retreat<br>sessions</h3>
+        </a>
+
+        <a class="card" href="#">
+          <div class="ic ic-5"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg></div>
+          <h3>Webinar Sessions</h3>
+        </a>
+
+        <a class="card" href="#">
+          <div class="ic ic-6"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"/><line x1="18.4" y1="18.4" x2="19.8" y2="19.8"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.2" y1="19.8" x2="5.6" y2="18.4"/><line x1="18.4" y1="5.6" x2="19.8" y2="4.2"/></svg></div>
+          <h3>Open day meditation</h3>
+        </a>
+
+        <a class="card" href="#">
+          <div class="ic ic-7"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/></svg></div>
+          <h3>Cooperate Mindfulness</h3>
+        </a>
+      </section>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="nav">
+      <a class="nav-item" href="Home-screen.html">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></div>
+        <span>Home</span>
+      </a>
+      <a class="nav-item active" href="Programmes.html">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+        <span>Programmes</span>
+      </a>
+      <a class="nav-item" href="booking.html">
+        <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <span>Booking</span>
+      </a>
+      <a class="nav-item" href="Resources.html">
+        <div class="ic"><svg width="22" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5H22z"/></svg></div>
+        <span>Resources</span>
+      </a>
+      <a class="nav-item" href="Profile.html">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </main>
+</body>
+</html>
